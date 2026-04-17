@@ -5,64 +5,64 @@ created: 2026-02-23
 updated: 2026-02-23
 ---
 
-# T3. 上下文隔离：多 Agent 的价值来源
+# T03: Context Isolation is Multi-Agent Value
 
-## 1. 核心公理
+## 1. Core Axiom
 
-多 Agent 的杠杆来自信息域隔离（各自独立的上下文 + 共享的 scratchpad），而不是模仿组织架构。隔离的目的不是为了分工，而是为了让每个 Agent 在干净的信息环境中做出更好的决策。
+Multi-agent leverage comes from information domain isolation (independent contexts + shared scratchpad) — not from mimicking org charts. The purpose of isolation is not division of labor, but enabling each agent to make better decisions in a clean information environment.
 
-## 2. 深度推演
+## 2. Deep Derivation
 
-### 认知负担与上下文竞争
+### Cognitive Load and Context Competition
 
-Cursor 之所以会陷入循环（修 Bug A 时又在修 Bug B 的过程中重新引入），根本原因在于规划与执行细节在同一个上下文窗口里竞争注意力。当一个模型同时承载高层规划和底层实现时，它必须先从杂乱的信息堆里筛选出对规划真正有用的部分，然后才能做决定。这对模型的认知负担是巨大的。反过来也成立：如果模型先埋头执行，就容易在大量执行细节里忘了规划者曾经说过什么，或者找不到焦点。结果是既没规划好，也没执行好，两头不讨好。这不是模型能力不足，而是信息架构的失败——把不该混在一起的东西混在了一起。
+The reason Cursor falls into loops (reintroducing bug B while fixing bug A) is that planning and execution details compete for attention in the same context window. When a single model simultaneously carries high-level planning and low-level implementation, it must first filter out what's actually useful for planning from a messy pile of information before making decisions — an enormous cognitive burden. The reverse also holds: if the model dives into execution first, it easily forgets what the planner said amid a sea of execution details, or can't find focus. Result: neither planning nor execution is done well — failing both sides.
 
-将 Planner 与 Executor 拆分，即使还没切换到更强模型，也能立刻降低认知负担与错误率。Planner 可以专注于全局决策、验证与反思，Executor 可以专心处理底层实现与调试。这种简单的分层让每个角色都能在相对干净的信息环境中工作，从而做出更好的决策。关键是：隔离不是为了模仿组织架构，而是为了让信息流变得可管理。
+Separating Planner and Executor — even without switching to a stronger model — immediately reduces cognitive load and error rates. The Planner can focus on global decisions, verification, and reflection; the Executor can concentrate on low-level implementation and debugging. This simple layering lets each role work in a relatively clean information environment, making better decisions. The key: isolation isn't for mimicking org charts — it's to make information flows manageable.
 
-### 持久化状态与失忆问题
+### Persistent State and the Amnesia Problem
 
-但仅仅拆分角色还不够。Planner 和 Executor 如果仍然用对话来沟通，就会面临一个致命问题：只要 context window 一长或被截断，Planner 的指令就彻底丢失了。比如 Planner 前面说"你记得跑个版本兼容测试"，结果 Executor debug 几轮以后 Cursor 把 context window 截断，这句话就消失了。因为它不在 Executor 的 context window 里面，Executor 下次再执行的时候就会完全不记得这回事。这就像公司里管理层和执行层都很忙，吭哧吭哧干活，没人干写文档这种小事，结果执行层没有能力跟踪进度，全靠老板提醒。老板自己也记不得技术细节，天天跑来问同样的问题。
+But separating roles alone isn't enough. If Planner and Executor still communicate through conversation, they face a fatal problem: as soon as the context window grows or gets truncated, the Planner's instructions are completely gone. For example, if the Planner said "remember to run a version compatibility test" and the Executor debugs through several rounds until Cursor truncates the context window, that instruction simply disappears. Since it's not in the Executor's context window, the Executor will have no memory of it the next time. This is like a company where management and execution are both busy grinding away but nobody bothers to write documentation — the execution layer has no way to track progress, relying entirely on the boss to remind them. The boss can't remember technical details and keeps asking the same questions.
 
-解决方案是强制使用一份共享的 Scratchpad 文档。任何思路分析、测试结果、遇到的 Bug、最后讨论的结论，都写进这份文件里。这样一来，Planner 可以随时在文档里查看当前难点和进度，也能留下新的任务指令；Executor 在做完一个功能或踩到什么坑，就把结果和反馈更新到文档，Planner 读到了就不会忘。通过把对话管道变成一个持久化的笔记本，我们基本解决了 LLM 上下文丢失的问题。哪怕对话一时刷新了，只要再引用文档就行。失忆和踩同一个坑的概率立刻就降低了很多。这不仅仅是一个工程技巧，而是把脆弱的聊天变成了持久的状态机。
+The solution: mandate a shared Scratchpad document. Any analysis, test results, bugs encountered, conclusions from discussions — all go in this file. This way, the Planner can check current difficulties and progress in the document at any time, and can leave new task instructions; the Executor updates results and feedback after completing a feature or hitting a pitfall, and the Planner reads it without forgetting. By turning the conversation channel into a persistent notebook, we largely solve the LLM context loss problem. Even if the conversation refreshes, just reference the document again. The probability of amnesia and falling into the same pit drops dramatically. This isn't just an engineering trick — it transforms fragile chat into a persistent state machine.
 
-### 过度工程化与约束的必要性
+### Over-Engineering and the Need for Constraints
 
-更强的 Planner（比如 o1）会带来更深的思考，但也会提高过度工程化的风险。一个有经验的 senior engineer 会在小规模数据上验证通过，然后再部署到大规模数据上，这样会省下很多 debug 的时间。但一个不够克制的 Planner 往往会一把就直接在最终的大规模数据上进行 debug，或者把一个小程序设计成一个 Concurrent Large-Scale Platform，搞得流程极其臃肿。这就好像你在人类团队里请来了一个很有名的咨询公司，这些咨询师们为了显示自己很牛逼，往往给出一些特别精致、庞大但是臃肿的方案。底下的人忙了半天，但其实对最终的 business goal 一点用都没有，也不一定能提升效率。
+A stronger Planner (like o1) brings deeper thinking but also raises the risk of over-engineering. An experienced senior engineer validates on small-scale data before deploying to large-scale data, saving a lot of debugging time. But an unconstrained Planner tends to debug directly on final large-scale data from the start, or design a small program into a Concurrent Large-Scale Platform, making the process extremely bloated. This is like bringing in a famous consulting firm — the consultants, to show how smart they are, produce an elaborate but bloated plan. Everyone below works hard but it's useless for the actual business goal and won't necessarily improve efficiency.
 
-因此隔离必须配合约束与显式验证。通过 prompting 让 Planner 有一个 Founder Mindset，不要老想着一步到位，做成业界最牛逼的整个平台，而是 Bias for Action，有什么机会就抓住它。先做一个简单的 prototype 出来，在验证了可行性之后，再一步一步往上加更多的功能。尤其要让 Planner 在跟 Executor 布置任务的时候，需要明确每一步拆分的必要性和验证方法。同时让 Executor 也能在文档的反馈区提出疑问，如果觉得方案太复杂，可以 challenge Planner 再次审视是不是真有必要，或者做进一步的分解。用这样一套交互和验收机制去控制 Planner 的推理。
+Therefore, isolation must be paired with constraints and explicit verification. Use prompting to give the Planner a "Founder Mindset" — don't always think about building the industry's most powerful platform in one step. Instead, bias for action: seize any opportunity, first produce a simple prototype, validate feasibility, then gradually add more features. Especially when the Planner assigns tasks to the Executor, explicitly state the necessity and verification method for each step. Also let the Executor raise questions in the document's feedback section — if the plan seems too complex, challenge the Planner to reconsider whether it's really necessary or to break it down further.
 
-### 交叉校验与抽象思考
+### Cross-Validation and Abstract Thinking
 
-当上下文保持干净，多 Agent 系统才能做真正的交叉校验与抽象思考，而不是淹没在彼此的噪声里。一个干净的 Planner 上下文意味着它可以看到全局的决策历史和验证结果，而不是被执行细节淹没。一个干净的 Executor 上下文意味着它可以专注于当前的任务，而不是被过去的规划讨论分散注意力。这种隔离让两个 Agent 可以在各自的信息域里做出高质量的决策，然后通过共享的 Scratchpad 进行有效的协调。结果是系统既能做出深思熟虑的规划，也能做出精确的执行，而不是两者都打折扣。
+When contexts stay clean, multi-agent systems can do real cross-validation and abstract thinking — not drown in each other's noise. A clean Planner context means it can see the global history of decisions and verification results without being buried in execution details. A clean Executor context means it can focus on the current task without being distracted by past planning discussions. This isolation lets both agents make high-quality decisions in their respective information domains, then coordinate effectively through the shared Scratchpad. Result: the system both makes well-considered plans and executes precisely — without compromising either.
 
-## 3. 应用判定
+## 3. Application Criteria
 
-**何时使用**：
-- 任务同时需要宏观规划与底层编辑/调试
-- 当 agent 因上下文过载开始循环/回归时
-- 需要跨越多个 context window 截断的长期任务
-- 规划与执行的失败模式不同（规划失败是方向错，执行失败是细节错）
+**When to use**:
+- Tasks simultaneously requiring macroscopic planning and low-level editing/debugging
+- When agents start looping/regressing due to context overload
+- Long-horizon tasks that span multiple context window truncations
+- When planning and execution have different failure modes (planning fails in direction, execution fails in details)
 
-**如何实践**：
-1. 按信息域定义角色（Planner、Executor、可选的 Evaluator），而不是按组织结构
-2. 为每个角色提供独立上下文，明确它们各自应该看到什么信息
-3. 强制使用一份共享 scratchpad 来记录目标、决策、测试结果与下一步行动
-4. 设计清晰的交接物（handoff artifacts）：Planner 输出的是验证标准和拆分方案，Executor 输出的是执行结果和反馈
-5. 定期在 scratchpad 中进行显式的验收检查，而不是依赖隐含的理解
+**How to practice**:
+1. Define roles by information domain (Planner, Executor, optional Evaluator) — not by org structure
+2. Provide independent contexts for each role, explicitly specifying what information each should see
+3. Mandate a shared scratchpad to record goals, decisions, test results, and next actions
+4. Design clear handoff artifacts: Planner outputs verification criteria and decomposed plans; Executor outputs execution results and feedback
+5. Conduct explicit acceptance checks in the scratchpad periodically, not relying on implicit understanding
 
-## 4. 陷阱
+## 4. Traps
 
-**陷阱 1：隔离变成孤岛**。如果 Planner 和 Executor 的上下文完全隔离，但没有有效的沟通机制，就会变成两个独立的系统各自为政。Scratchpad 必须是活的、被定期更新的，而不是一个死的文档。
+**Trap 1: Isolation becomes silos**. If Planner and Executor contexts are completely isolated without effective communication mechanisms, they become two independent systems working at cross-purposes. The Scratchpad must be alive and regularly updated — not a dead document.
 
-**陷阱 2：过度设计交接物**。试图通过复杂的交接协议来保证完美的沟通，反而会增加系统的复杂度。最好的交接物是简单的、可验证的、人类可读的。
+**Trap 2: Over-designing handoff artifacts**. Trying to ensure perfect communication through complex handoff protocols actually increases system complexity. The best handoff artifacts are simple, verifiable, and human-readable.
 
-**陷阱 3：隔离成为逃避责任**。Executor 不能以"这不在我的上下文里"为借口来忽视明显的问题。隔离是为了提高效率，不是为了推卸责任。
+**Trap 3: Isolation as excuse for shirking responsibility**. The Executor can't use "that's not in my context" as an excuse to ignore obvious problems. Isolation is for improving efficiency, not avoiding responsibility.
 
-**陷阱 4：忽视隔离的成本**。多 Agent 系统的协调开销是真实的。只有当任务的复杂度足够高，或者单个 Agent 的上下文确实成为瓶颈时，隔离的收益才能超过成本。
+**Trap 4: Ignoring isolation costs**. Multi-agent coordination overhead is real. Only when task complexity is high enough, or a single agent's context genuinely becomes a bottleneck, does isolation's benefit exceed its cost.
 
-## 5. 相关 Axiom
+## 5. Related Axioms
 
-- **T2 结果确定性优于过程确定性**：隔离的目的是让每个 Agent 能更好地验证自己的输出，而不是试图通过事无巨细的管控来保证正确性。
-- **T5 认知是资产，代码是商品**：隔离让 Planner 可以专注于捕获认知（理解、验证标准、决策理由），而不是被执行细节淹没。
-- **T6 依赖拓扑优于任务数量**：隔离的粒度应该由信息依赖关系决定，而不是任意地拆分任务。
-- **T7 隔离-处理-验证的闭环**：上下文隔离是这个闭环的基础：Planner 隔离地收集事实和做规划，Executor 隔离地处理，共享 Scratchpad 是验证的接口。
+- **T02 Results Certainty**: isolation's purpose is to enable each agent to better verify its own output, not to guarantee correctness through micromanagement.
+- **T05 Cognition is an Asset**: isolation lets the Planner focus on capturing cognition (understanding, verification criteria, decision rationale) without being buried in execution details.
+- **T06 Dependency Topology**: isolation granularity should be determined by information dependency relationships, not arbitrary task splitting.
+- **T07 Isolate-Process-Verify Loop**: context isolation is this loop's foundation: Planner isolates to collect facts and plan; Executor isolates to process; shared Scratchpad is the verification interface.

@@ -5,44 +5,44 @@ created: 2026-03-01
 updated: 2026-03-01
 ---
 
-# V5. 信任归因双维度
+# V05: Trust Attribution Dual Dimension
 
-## 1. 核心公理
+## 1. Core Axiom
 
-AI 产品的信任维度是二维的：**信任主体**（信任 AI vs 信任团队）和**信任域**（娱乐 vs 生产力）。大多数产品失败的根本原因是用户信任 AI，而不信任团队。
+Trust in AI products is two-dimensional: **trust subject** (trusting AI vs. trusting the team) and **trust domain** (entertainment vs. productivity). The root cause of most AI product failures is that users trust AI but not the team.
 
-## 2. 深度推演
+## 2. Deep Derivation
 
-### 2×2 矩阵
+### The 2×2 Matrix
 
-| | 信任 AI | 不信任 AI |
+|  | **Trust AI** | **Don't Trust AI** |
 |---|---|---|
-| **信任团队** | 健康产品 | 团队信誉透支 |
-| **不信任团队** | 高风险（用户被欺骗） | 产品死亡 |
+| **Trust Team** | Healthy product | Team credibility over-stretched |
+| **Don't Trust Team** | High risk (users misled) | Product death |
 
-### 信任错位的根源
+### The Root of Trust Misalignment
 
-用户对工程复杂性的认知偏差："不就是调个 prompt 吗？"这种心态导致用户将产品质量完全归因于 AI 能力，而非团队的工程投入。当产品失败时，用户责怪 AI，而非理解团队的约束。
+Users' cognitive bias toward engineering complexity: "isn't this just tweaking a prompt?" This mindset leads users to attribute product quality entirely to AI capability, not to the team's engineering investment. When the product fails, users blame AI, rather than understanding the team's constraints.
 
-### 信任主体漂移
+### Trust Subject Drift
 
-信任可能从"AI 的能力"漂移到"AI 本身"（拟人化），再漂移到"这个想法"或"这个平台"。每次漂移都增加了用户对团队决策的盲目性。
+Trust can drift from "AI's capability" to "AI itself" (anthropomorphism), then to "the idea" or "the platform." Each drift increases user blindness toward the team's decisions.
 
-### 策略：黑箱→白箱
+### Strategy: Black Box → White Box
 
-通过可视化中间步骤，让用户看到团队的工程决策。例如：展示 prompt 工程的迭代过程、数据清洗的细节、模型选择的权衡。这不是为了炫耀，而是为了**转移信任主体**——从"AI 有多聪明"转向"团队有多用心"。
+By visualizing intermediate steps, let users see the team's engineering decisions. Examples: show the iteration process of prompt engineering, details of data cleaning, trade-offs in model selection. This isn't to show off — it's to **shift the trust subject** — from "how smart is AI" to "how dedicated is the team."
 
-### 正规信息 vs 规范信息分离
+### Descriptive vs. Normative Information Separation
 
-**正规信息**：AI 能做什么（客观能力）。**规范信息**：团队认为应该怎么用（价值判断）。混淆这两者会导致用户对 AI 的期望失控。清晰分离能帮助用户建立对团队的信任。
+**Descriptive information**: what AI can do (objective capability). **Normative information**: how the team thinks it should be used (value judgment). Conflating these two leads to out-of-control user expectations about AI. Clear separation helps users build trust in the team.
 
-## 3. 应用判定
+## 3. Application Criteria
 
-- **营销文案**：强调团队的工程选择，而非 AI 的神奇能力
-- **Demo 设计**：展示失败案例和团队如何处理边界情况
-- **品牌定位**：建立"我们理解 AI 的局限"的专业形象
-- **用户转化**：从"AI 很强"转向"我们很负责"
+- **Marketing copy**: emphasize the team's engineering choices, not AI's magical capabilities
+- **Demo design**: show failure cases and how the team handles edge conditions
+- **Brand positioning**: build a professional image of "we understand AI's limitations"
+- **User conversion**: shift from "AI is powerful" to "we are responsible"
 
-## 4. 与其他公理的关系
+## 4. Relationship to Other Axioms
 
-**V03 归因塑造感知**是通用原理；**V05** 是其在 AI 产品设计中的具体应用。**V02 可验证性**提供了信任建立的基础——只有可验证的承诺才能转移信任主体。
+**V03 Attribution Shapes Perception** is the general principle; **V05** is its specific application in AI product design. **V02 Verifiability** provides the foundation for building trust — only verifiable commitments can shift the trust subject.

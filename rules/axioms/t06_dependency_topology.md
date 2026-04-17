@@ -5,68 +5,90 @@ created: 2026-02-23
 updated: 2026-02-23
 ---
 
-# T6. 依赖拓扑优于任务数量
+# T06: Dependency Topology Over Task Count
 
-## 1. 核心公理
+## 1. Core Axiom
 
-按依赖图（并行度、关键路径、耦合度）选择架构，而不是按你能列出多少任务来选。任务数量是虚荣指标；真正的敌人是拓扑结构中的串行约束与紧耦合。
+Architectural decisions should be based on dependency graphs — parallelism, critical path, coupling — not on simple task count or gut feel about "which is more important." Task lists are flat; reality is a network.
 
-## 2. 深度推演
+## 2. Deep Derivation
 
-### 任务数量的陷阱
+### 2.1 The Limitation of Flat Task Lists
 
-能列出十个任务听起来很有组织感，但这掩盖了真正的问题：这十个任务之间的依赖关系是什么？如果它们形成一条长链（Task 1 → Task 2 → ... → Task 10），那么无论你用多少 Agent，关键路径长度决定了最终耗时。多 Agent 的协调开销反而会拖累整体速度。反之，如果这十个任务可以分成五组，每组内部高度耦合但组间独立，那么五个 Agent 的架构就能充分利用并行性。任务数量本身毫无信息量；拓扑才是。
+The instinct "more tasks = more work = need more resources" is almost always wrong. What determines project duration isn't total task count but the longest path through the dependency graph — the critical path. Two projects can both have 100 tasks, but if Project A has 80 tasks in parallel and only a 20-task critical path, while Project B has 50 tasks in serial, their complexity is completely different.
 
-### 依赖图的三个关键维度
+Similarly, intuition about "this task seems important so we should do it first" is unreliable. "Importance" is a subjective feeling; critical path is an objective measurement. A task that feels unimportant might sit on the critical path and block all subsequent work. A task that feels important might be completely parallelizable with other work.
 
-**并行度**（Parallelizability）：在任何时刻可以同时执行的最大任务数。这直接决定了多 Agent 的上限。如果并行度只有 2，那么再多的 Agent 也只能有两个同时工作，其余的要么等待，要么做无用功。根据实证研究，并行度 ≤ 2 时单体 Agent 更优；3-5 时 Orchestrator-Worker 架构开始有收益；> 5 时才值得考虑 Hierarchical 或 Decentralized 架构。
+### 2.2 Coupling Determines Maintainability
 
-**关键路径长度**（Critical Path Length）：从开始到结束的最长依赖链。这是串行约束的量化。即使你有高并行度，如果关键路径很长，整个系统仍然会被这条链拖累。比如在教育视频生成中，Solution Agent 必须先完成，Illustration 和 Narration 才能并行进行；这条 Solution → {Illustration, Narration} 的链决定了最小耗时。缩短关键路径往往比增加并行度更有效。
+In software architecture, dependency relationships also determine maintainability. Low-coupling components are easy to test, replace, and parallelize. High-coupling components might only be one piece, but touching it breaks everything else — the real architectural burden.
 
-**耦合度**（Coupling Coefficient）：任务间的依赖密度。高耦合意味着一个任务的输出变化会级联影响多个下游任务，这会放大错误的传播。在多 Agent 系统中，高耦合会导致频繁的同步与重新计算，抵消并行带来的收益。低耦合的系统允许每个 Agent 相对独立地工作，只在明确定义的接口处交互。
+When evaluating migration costs, modular components (even if numerous) are usually easier to handle than a single monolithic but highly coupled system. Because coupling topology determines refactoring complexity, not function count. A 100-function module that everyone depends on is far harder to refactor than 100 independent small functions.
 
-### 架构选择的拓扑驱动
+### 2.3 Time Cost vs. Coordination Cost
 
-这三个维度共同决定了最优架构。单体 Agent 适合高耦合、低并行度的任务，因为它避免了多 Agent 协调的开销。Orchestrator-Worker 架构适合中等并行度（3-5）且依赖关系清晰的任务，中央协调器负责任务分解与调度，Worker 各自独立执行。Hierarchical 架构适合高并行度但关键路径长的任务，通过多层级的递归分解来管理复杂性。Decentralized 架构适合低耦合、高并行度的任务，Agent 之间点对点通信，无需中央协调。
+For multi-agent or multi-team collaboration, dependency topology directly determines communication overhead and coordination cost. When two tasks are independent (no data dependencies), they can be safely parallelized — the team's total throughput grows. But when tasks have dependencies, parallelizing them requires additional synchronization mechanisms, which might cost more than the time saved.
 
-关键洞察是：架构不是由你想要多少 Agent 决定的，而是由任务的拓扑结构决定的。如果你先选定了"我要用五个 Agent"，然后硬生生地把任务拆成五份，你会创造出人为的依赖与同步点，反而降低效率。正确的做法是先画出 DAG，分析拓扑，然后选择与拓扑匹配的最简单架构。
+The right question is: "Which tasks can safely run in parallel?" not "Which tasks seem most parallelizable?" Safety is determined by dependency relationships, not feelings.
 
-### 接口设计优于任务标题
+### 2.4 Find Critical Paths First
 
-设计的正确粒度不是任务标题（"数据清理"、"特征工程"、"模型训练"），而是任务之间的接口——即数据契约与交接物。两个 Agent 之间的接口定义了它们的耦合程度。如果接口是一个明确的、小的、可验证的数据结构（比如一个 JSON schema），那么两个 Agent 可以相对独立地工作。如果接口是模糊的、大的、或者需要频繁协商，那么耦合就高了，多 Agent 的收益就小了。
+In project management, identifying the critical path is the first task before starting any work. Because:
+1. Critical path tasks have no slack — any delay directly delays the overall project
+2. Non-critical path tasks can delay appropriately to free up resources for critical path
+3. Acceleration efforts should focus on critical path tasks
 
-在 2026-02-16 的"4+4+1"多 Agent 房产调研实验中，这一点体现得很清楚。四个综合 Agent 各自覆盖完整文档集，但有 50% 的职责重叠；这个重叠区域就是接口。正是在这个接口处，第五个交叉校验 Agent 发现了不一致（比如车库转换可行性的矛盾、750 平方英尺阈值的解释差异）。这些不一致不是 Bug，而是信息中的真实矛盾，只有通过设计好的接口与验证机制才能暴露出来。
+In AI project design, the same principle applies. Before starting a multi-agent pipeline, map the dependency graph, identify the critical path, then optimize the critical path first. Other tasks are only worth optimizing after the critical path is no longer the bottleneck.
 
-### 拓扑改变时架构也要改变
+### 2.5 Data Dependency vs. Task Dependency
 
-架构决策可以被检验与迭代。如果你改变了拓扑（比如通过重新分解任务来降低耦合或缩短关键路径），那么最优架构也会改变。这意味着架构不是一次性决定，而是与任务设计紧密耦合的。在规划阶段，应该同时考虑"这个拓扑下最优的架构是什么"和"我能否通过改变拓扑来简化架构"。有时候，花时间重新设计任务边界，使得耦合度下降，比直接增加 Agent 数量更划算。
+A common mistake is conflating data dependency and task dependency. Data dependency means "Task B needs data produced by Task A"; task dependency means "Task B should start after Task A is complete" (even if there's no direct data dependency).
 
-## 3. 应用判定
+Often, we impose more task dependencies than actually exist based on intuition or habits, severely limiting parallelism. When organizing work, explicitly ask: "Is this a real data dependency, or just a habit/feeling?" Eliminating unnecessary task dependencies can dramatically improve execution efficiency.
 
-**何时使用**：
-- 选择 single-agent vs orchestrator-worker vs hierarchical 方案
-- 规划多 Agent 调研、分析或交付任务
-- 拆解大型交付物时评估最优粒度
-- 系统性能不达预期时，诊断是否是拓扑问题而非 Agent 能力问题
+## 3. Application Criteria
 
-**如何实践**：
-1. 先画一个 DAG，列出所有任务与它们的依赖关系
-2. 估计最大并行度（同时可执行的任务数）与关键路径长度（最长依赖链）
-3. 分析耦合度：哪些任务的输出会影响多个下游任务？这些影响有多强？
-4. 按共享状态与数据流聚类节点，识别自然的 Agent 边界
-5. 选择与拓扑匹配的最简单架构（优先单体，再考虑 Orchestrator-Worker，最后才是 Hierarchical）
-6. 定义清晰的接口（数据契约、交接物格式、验证标准）
-7. 在执行过程中重新测量拓扑，如果发现关键路径或耦合度变化，重新评估架构
+### When to Use
 
-**陷阱**：
-- 被任务数量迷惑，忽视拓扑结构
-- 为了用上多 Agent 而人为创造依赖
-- 设计模糊的接口，导致 Agent 之间频繁协商与同步
-- 忽视关键路径，把优化精力浪费在非瓶颈任务上（见 X3 效率由瓶颈决定）
+- **Multi-agent pipeline design**: identify true task dependencies before assigning work, maximize parallelism
+- **Project scheduling**: find the critical path before starting any work, focus resources on critical path tasks
+- **Code refactoring**: assess by coupling graph, not file count or function count
+- **Feature prioritization**: in addition to business value, consider dependency relationship impact
+- **Migration decisions**: evaluate migration complexity based on coupling topology, not code volume
 
-## 4. 相关 Axiom
+### How to Practice
 
-- **T3 上下文隔离是多 Agent 价值**：隔离的粒度应该由拓扑中的信息依赖关系决定
-- **T2 结果确定性优于过程确定性**：验证接口的输出，而不是强制特定的任务分解方式
-- **X3 效率由瓶颈决定**：关键路径就是系统的瓶颈；其他地方的优化都无关紧要
-- **T05 认知是资产，代码是消耗品**：理解拓扑结构比列举任务更有价值
+1. **Draw the dependency graph**: use a simple DAG (directed acyclic graph) to explicitly represent task dependencies. Don't just enumerate tasks.
+
+2. **Identify the critical path**: find the longest path in the graph. All optimization efforts should focus here first.
+
+3. **Distinguish necessary from unnecessary dependencies**: explicitly ask "is this a real data dependency?" Eliminate unnecessary dependencies to increase parallelism.
+
+4. **Evaluate coupling**: for each task/module, consider "if this changes, how much else is affected?" High coupling = high risk = prioritize design.
+
+5. **Dynamic adjustment**: as the project progresses, dependencies may change. Regularly revisit the dependency graph to ensure it reflects current reality.
+
+## 4. Common Traps
+
+### 4.1 Invisible Dependencies
+
+Dependencies can be hidden at many levels: data layer (DB schema), service layer (API contracts), infrastructure layer (deployment dependencies), even human layer (who reviews whose code). Only dependencies you see can be managed. Build a habit of surfacing implicit dependencies.
+
+### 4.2 Circular Dependencies
+
+Circular dependencies (A depends on B, B depends on A) are architectural hazards. They make any change extremely difficult to test and deploy. When you discover a circular dependency, it usually means the design needs to change, not that you need better tooling to handle it.
+
+### 4.3 Confusing Logical Order with Mandatory Dependencies
+
+"This feels like it should be done first" ≠ "This must be done first." Often there are logical orderings that actually have no data dependency. Conflating these two greatly reduces parallelism.
+
+### 4.4 Over-Optimizing Non-Critical Path
+
+Parallelism feels good, so we often end up optimizing non-critical path tasks (because they're "easier" or "more interesting"), neglecting the critical path. This is a common prioritization mistake. Measure first, then optimize.
+
+## 5. Relationship to Other Axioms
+
+- **M03 Quantified Prioritization**: dependency topology is the basis for quantifying priorities. Priorities must consider critical path position.
+- **T07 Isolate-Process-Verify Loop**: isolate design should consider task dependency relationships, avoiding unnecessary coupling.
+- **X03 Efficiency Determined by Bottlenecks**: the critical path is the efficiency bottleneck. This axiom and T06 are deeply complementary.
+- **T03 Context Isolation**: when designing multi-agent context isolation, use dependency graph to determine isolation boundaries, not org chart.

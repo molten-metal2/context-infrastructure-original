@@ -5,74 +5,76 @@ created: 2026-02-23
 updated: 2026-02-23
 ---
 
-# T4. 决策中数据优先于观点
+# T04: Data Over Opinion
 
-## 1. 核心公理
+## 1. Core Axiom
 
-当测量可得时，用数据与埋点来支撑决策，而不是观点与叙事。数据是对现实的直接观察，观点是对现实的间接推断；前者可被验证与重复，后者易被偏见与记忆扭曲。
+When measurement is available, use data and telemetry to support decisions — not opinions and narratives. Data is direct observation of reality; opinion is indirect inference about reality. The former can be verified and replicated; the latter is easily distorted by bias and memory.
 
-## 2. 深度推演
+## 2. Deep Derivation
 
-### 信号质量决定反馈闭环的紧密度
+### Signal Quality Determines Feedback Loop Tightness
 
-在我自己的体重项目里，体重信号噪声大、延迟高，反而奖励拍脑袋。体重受水分、消化、激素周期等多个因素影响，一次测量的信息量极低；即使看周均值，也要等七天才能看到一个数据点，这意味着你无法快速关联"我做了什么"与"结果是什么"。在这种高延迟、低信噪比的环境下，人的大脑会自动填补空白，用故事而非证据来解释结果。换成更灵敏的代理信号（血糖水平，每五分钟一个数据点）后，因果关系变得清晰：吃某种食物后血糖如何反应，运动后血糖如何下降。这种紧反馈闭环不仅提高了决策准确性，还大幅提升了迭代速度与动机——因为奖励周期从七天压缩到五分钟。这个模式在产品开发、QA 检查、个人习惯优化中都适用：选择一个响应快且相关性强的指标，往往比选择"最终目标"指标更能驱动行为改变。
+In my own weight-management project, the weight signal was noisy and high-latency — actually rewarding gut-feeling decisions. Weight is influenced by hydration, digestion, hormonal cycles, and other factors, making a single measurement extremely low-information. Even looking at weekly averages means waiting seven days for one data point — you can't quickly connect "what I did" with "what happened." In this high-latency, low-SNR environment, the brain automatically fills gaps, using stories rather than evidence to explain results. Switching to a more sensitive proxy signal (blood glucose, one data point every five minutes) made causal relationships clear: how blood glucose responds after eating certain foods, how it drops after exercise. This tight feedback loop not only improved decision accuracy but dramatically increased iteration speed and motivation — the reward cycle compressed from seven days to five minutes.
 
-### 数据把争论变成实验
+This pattern applies in product development, QA checking, and personal habit optimization: choosing a fast-responding, highly relevant metric often drives behavior change better than choosing the "ultimate goal" metric.
 
-在 Labelbox 的重标注检查中，人工抽样很快但分辨率低、结果依赖运气。两个人可能看了同样的 100 个样本，却得出完全相反的结论——"标注质量很好"vs"标注质量很差"——因为他们各自的样本可能恰好代表了不同的分布。做一个快速 diff/可视化工具后，决策变成全覆盖且可复现：你可以看到每一个标注错误，而不是猜测。这把"我觉得"的争论转化为"数据显示"的事实。在团队决策中，这种转化的价值巨大：不再需要说服力最强的人赢，而是让现实说话。数据不会因为你的职级高而改变，也不会因为你的论证精妙而扭曲。
+### Data Turns Arguments into Experiments
 
-### 漏斗分析强制优先级排序
+In Labelbox re-annotation checks, manual sampling was fast but low-resolution and luck-dependent. Two people examining the same 100 samples could reach completely opposite conclusions — "annotation quality is great" vs "annotation quality is terrible" — because their samples happened to represent different distributions. After building a quick diff/visualization tool, decisions became full-coverage and reproducible: you could see every annotation error rather than guessing. This transforms "I think" arguments into "data shows" facts. In team decision-making, this transformation's value is enormous: the most persuasive person no longer wins — reality speaks.
 
-漏斗分析之所以有效，是因为它迫使你先定位最大流失环节再投入精力，避免盲目微调。如果你的转化漏斗在第二步流失了 80% 的用户，那么优化第五步的用户体验就是浪费时间——即使第五步的优化在技术上更有趣。数据强制你面对现实：瓶颈在哪里，就在哪里投入。这与 M3（量化优先级）紧密相关，但更进一步：不仅要量化优先级，还要用实际的流失数据来验证你的假设。很多团队会说"我们应该改进 X"，但当你拿出漏斗数据时，往往发现真正的瓶颈完全不同。
+### Funnel Analysis Forces Priority Ordering
 
-### 低延迟指标提升迭代速度与心理动机
+Funnel analysis works because it forces you to locate the biggest dropout stage before investing effort, avoiding blind micro-optimization. If your conversion funnel loses 80% of users at step 2, optimizing step 5's user experience is wasted time — even if step 5's optimization is technically more interesting. Data forces you to face reality: wherever the bottleneck is, that's where to invest. This is closely related to M03 (quantified prioritization), but goes further: not only quantify priorities but validate your assumptions with actual dropout data.
 
-高延迟的反馈不仅降低准确性，还会摧毁团队的动机。如果你做了一个改进，要等一个月才能看到结果，那么在这一个月里，你会不断怀疑自己的决策。但如果你有一个低延迟的代理指标（比如用户点击率、API 响应时间、标注错误率），你可以在几小时内看到反馈，立即调整。这种快速迭代的能力不仅让你更快地找到最优方案，还让团队感受到"我们在进步"的实时反馈，从而保持动机。心理学上，紧密的奖励循环比远期的大奖励更能驱动行为改变。
+### Low-Latency Metrics Improve Iteration Speed and Motivation
 
-## 3. 应用判定
+High-latency feedback not only reduces accuracy — it destroys team motivation. If you make an improvement and have to wait a month to see results, you'll constantly doubt your decisions during that month. But with a low-latency proxy metric (user click rate, API response time, annotation error rate), you can see feedback within hours and adjust immediately. This rapid iteration capability not only helps you find optimal solutions faster, but lets the team feel the real-time feedback of "we're making progress" — maintaining motivation.
 
-### 何时使用
+## 3. Application Criteria
 
-- **产品转化决策**：用漏斗分析定位最大流失环节，而不是凭感觉猜测用户痛点。
-- **QA/标注检查**：用全覆盖的 diff 或可视化工具，而不是人工抽样。
-- **调试**：用日志、metrics、可复现的测试，而不是"我试过了，好像没问题"。
-- **个人习惯优化**：选择低延迟的代理指标（血糖、步数、专注时间），而不是最终目标指标（体重、健康、成就感）。
-- **多步骤流程的瓶颈识别**：任何有多个环节、不确定瓶颈在哪里的系统，都应该先测量再优化。
+### When to Use
 
-### 如何实践
+- **Product conversion decisions**: use funnel analysis to locate biggest dropout stages, not gut-feel about user pain points
+- **QA/annotation checking**: use full-coverage diff or visualization tools, not manual sampling
+- **Debugging**: use logs, metrics, reproducible tests — not "I tried it, seems fine"
+- **Personal habit optimization**: choose low-latency proxy metrics (blood glucose, steps, focus time), not ultimate goal metrics (weight, health, sense of achievement)
+- **Multi-step process bottleneck identification**: any system with multiple stages where the bottleneck is unclear should be measured before optimized
 
-1. **选择指标**：找一个响应快、相关性强、易于测量的指标。它不必是最终目标，但必须与最终目标相关。
-2. **建立观察工具**：做一个尽可能小的 dashboard、diff 工具或可视化，让数据一目了然。
-3. **定期测量**：建立定期的测量节奏（每天、每周、每个迭代），而不是偶发的抽查。
-4. **用漏斗拆解**：如果是多步骤流程，画出漏斗，找出最大流失环节。
-5. **实验与迭代**：基于数据提出假设，设计受控实验（见 X2），观察结果，重复。
+### How to Practice
 
-## 4. 陷阱与反例
+1. **Select metrics**: find a fast-responding, highly relevant, easily measured metric. It doesn't have to be the ultimate goal, but must correlate with it.
+2. **Build observation tools**: create the smallest possible dashboard, diff tool, or visualization to make data immediately clear.
+3. **Measure regularly**: establish a regular measurement rhythm (daily, weekly, per iteration) — not occasional spot-checks.
+4. **Use funnel decomposition**: for multi-step processes, draw the funnel and find the biggest dropout stage.
+5. **Experiment and iterate**: propose hypotheses based on data, design controlled experiments (see X02), observe results, repeat.
 
-### 陷阱 1：优化错误的指标
+## 4. Traps and Counter-Examples
 
-选择一个易于测量但与真实目标无关的指标，会导致"数据驱动的错误决策"。比如优化页面加载时间而忽视用户留存，或优化标注速度而忽视标注准确性。数据本身是中立的，但指标的选择反映了你的价值观。确保你的指标与最终目标相关，即使它不是最终目标本身。
+### Trap 1: Optimizing the Wrong Metric
 
-### 陷阱 2：过度依赖短期指标
+Choosing a metric that's easy to measure but irrelevant to the real goal leads to "data-driven wrong decisions." Like optimizing page load time while ignoring user retention, or optimizing annotation speed while ignoring accuracy. Data itself is neutral, but metric selection reflects your values. Ensure your metrics correlate with the ultimate goal, even if they're not the ultimate goal itself.
 
-低延迟指标很有用，但如果完全忽视长期指标，可能会陷入局部最优。比如为了提升日活跃用户，可能会做出伤害长期留存的决策。需要同时跟踪多个时间尺度的指标，而不是只看最快反馈的那个。
+### Trap 2: Over-Relying on Short-Term Metrics
 
-### 陷阱 3：数据不足时的虚假精确性
+Low-latency metrics are useful, but ignoring long-term metrics entirely can lead to local optima. For example, improving daily active users might involve decisions that harm long-term retention. Track metrics at multiple timescales, not just the fastest-feedback one.
 
-当样本量太小或测量方法有偏差时，数据会给人虚假的精确感。比如只看 10 个样本就下结论，或者用有偏的抽样方法。在这种情况下，承认不确定性比装作有数据支持更诚实。
+### Trap 3: False Precision with Insufficient Data
 
-### 陷阱 4：忽视数据背后的成本
+When sample size is too small or measurement methods are biased, data creates false impressions of precision — drawing conclusions from 10 samples, or using biased sampling methods. In these cases, acknowledging uncertainty is more honest than pretending to have data support.
 
-有时候，获取完美的数据成本太高。比如为了得到全覆盖的标注检查，可能需要构建一个复杂的工具。在这种情况下，需要权衡数据质量与获取成本，而不是盲目追求完美。
+### Trap 4: Ignoring Data Collection Costs
 
-## 5. 与其他公理的关系
+Sometimes getting perfect data costs too much. For full-coverage annotation checking, you might need to build a complex tool. In these cases, weigh data quality against collection cost, rather than blindly pursuing perfection.
 
-- **M3（量化优先级）**：数据是量化的基础。没有数据，优先级排序就变成了拍脑袋。
-- **X2（系统化调试）**：调试就是实验设计，而实验的结果就是数据。数据驱动调试的每一步。
-- **V2（可验证性）**：数据是可验证性的核心。无法测量就无法验证，无法验证就无法信任。
-- **T02（结果确定性）**：数据是确定性的来源。观点可能模糊，但数据是清晰的。
-- **T03（上下文隔离）**：在隔离的上下文中测量数据，可以排除干扰因素，提高信号质量。
+## 5. Relationship to Other Axioms
+
+- **M03 (Quantified Prioritization)**: data is the foundation of quantification. Without data, priority ordering becomes gut feel.
+- **X02 (Systematic Debugging)**: debugging is experiment design, and experiments produce data. Data drives every step of debugging.
+- **V02 (Verifiability)**: data is the core of verifiability. Can't measure = can't verify = can't trust.
+- **T02 (Results Certainty)**: data is the source of certainty. Opinions may be vague, but data is clear.
+- **T03 (Context Isolation)**: measuring data in isolated contexts eliminates interference, improving signal quality.
 
 ---
 
-**最后的思考**：数据不会说谎，但数据可以被误读。关键是选择正确的指标、用正确的方法测量、在正确的时间尺度上观察。当你做到这些时，数据就成为了你最可靠的顾问——它不会被情绪、偏见或权力关系扭曲。
+**Final thought**: data doesn't lie, but data can be misread. The key is choosing the right metrics, measuring with the right methods, and observing at the right timescale. When you do these things, data becomes your most reliable advisor — untwisted by emotion, bias, or power dynamics.

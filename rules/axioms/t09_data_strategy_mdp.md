@@ -1,44 +1,110 @@
 ---
-id: axiom_t9_data_strategy_mdp_2026
-category: technical
-created: 2026-03-01
-updated: 2026-03-01
+id: axiom_data_strategy_mdp_2026
+category: tech_decisions
+created: 2026-02-23
+updated: 2026-02-23
 ---
 
-# T9. 数据策略与MDP
+# T09: Data Strategy and MDP (Minimum Data Product)
 
-## 1. 核心公理
+## 1. Core Axiom
 
-在AI产品中，数据捕获本身就是第一阶段产品（MDP = Minimum Data Product）。数据主权和本地积累创造持久的竞争优势。
+In AI systems, data capture itself is the first-stage product. The competitive advantage comes from local accumulation and data sovereignty — not from which model you use or which framework you adopt. An MDP (Minimum Data Product) is the smallest system that captures the data flywheel without requiring a finished product.
 
-## 2. 深度推演
+## 2. Deep Derivation
 
-**MDP概念的范式转变**
+### 2.1 Data as the Durable Moat
 
-传统产品思路：产品优先，数据作为副产品。MDP思路：数据捕获本身就是产品。这意味着在功能完整之前，先建立数据收集的闭环——即使只是简单的用户交互记录，也构成了可迭代的基础。
+Models are commodities — they improve rapidly and are available to everyone. Infrastructure frameworks converge quickly. But proprietary data compounds. A dataset of your users' specific behaviors, edge cases, failure modes, and preferences is something no competitor can copy, no matter how advanced their model is. 
 
-**数据飞轮的静止点突破**
+This inverts the typical startup thinking. The usual question is "which model/stack should we use?" The better question is "what data do we need to accumulate, and how do we start accumulating it now?"
 
-初期数据稀缺时，VLM（视觉语言模型）可作为初始收割工具，快速生成标注或特征。随后引入人工反馈形成闭环，逐步改进模型质量。这个过程不是一次性的，而是持续的迭代——每一轮反馈都强化下一轮的数据质量。
+### 2.2 The MDP Framework
 
-**数据主权的架构选择**
+An MDP is the minimum system that:
+1. **Captures the relevant signal**: whatever user behavior, interaction, or outcome you need to learn from
+2. **Stores it in a queryable form**: not just logs — structured enough to analyze
+3. **Creates a feedback loop**: the captured data can be used to improve the system that produces it
 
-本地Agent保留数据控制权，云端方案则意味着数据流出。这不仅是技术选择，更是战略选择。本地积累的数据成为不可复制的资产，而云端依赖则面临供应商锁定和数据泄露风险。
+An MDP is not:
+- A full product with all features
+- A perfectly designed data warehouse
+- A comprehensive analytics platform
 
-**数据标注的熵增现象**
+The MDP's job is to start accumulating data before the perfect product exists. This is often counterintuitive — it feels backwards to build the data infrastructure before the product is "done." But data compounds over time; the sooner you start capturing it, the bigger the advantage.
 
-随着标注规模扩大，质量往往下降——这是标注过程中的熵增。需要通过采样审计和持续的质量监控来对抗这一趋势，确保数据集的可用性。
+### 2.3 Data Sovereignty
 
-## 3. 应用判定
+Using third-party AI tools that consume your data through their APIs creates a subtle risk: your most valuable signal (user interactions, failure cases, edge cases) flows to their servers, improving their models. You don't retain it; they do.
 
-在以下场景中应用此公理：
-- 构建AI特性或ML模型时，优先考虑数据收集机制
-- 选择云端vs本地架构时，评估数据主权成本
-- 设计个性化系统时，建立本地数据积累的闭环
+Data sovereignty means designing your stack so that the valuable signal stays with you:
+- Log AI interactions to your own storage
+- Capture model outputs + user feedback pairs (not just one or the other)
+- Own the evaluation data — what "good" and "bad" looks like in your domain
 
-## 4. 与其他公理的关系
+This doesn't require rejecting third-party tools — it requires being intentional about what you log and where.
 
-- **T04 数据优于观点**：在更高层面确立数据优先的思维方式
-- **M01 闭环校准**：数据飞轮本质上是一个校准循环，通过反馈不断逼近真实
+### 2.4 The Compounding Flywheel
 
-**参见**: [知识飞轮设计模式](../skills/workflow_knowledge_flywheel.md) — 知识工程中的笨方法迭代
+Data compounds through a flywheel:
+1. Better data → better model performance (or better fine-tuning signal)
+2. Better performance → more user trust → more usage
+3. More usage → more data
+
+But the flywheel requires a critical mass of data to start spinning. An MDP's purpose is to reach that critical mass as cheaply as possible. This is why you build the MDP before the full product — you're buying time on the compounding curve.
+
+### 2.5 What to Capture
+
+Not all data is equally valuable. High-value data categories for AI systems:
+
+- **Hard cases**: interactions where the model struggled, failed, or needed correction
+- **User corrections**: explicit or implicit feedback that the output was wrong
+- **Edge cases**: rare inputs that stress-test model assumptions
+- **Success signals**: what user behavior indicates that an output was genuinely useful (not just "they didn't complain")
+
+Low-value data to avoid over-investing in:
+- High-volume, low-signal interactions (generic queries with generic outputs)
+- Data that's already available in public datasets
+- Data that doesn't vary with your specific domain
+
+## 3. Application Criteria
+
+### When to Build an MDP
+
+- Early in a new AI product, before the full feature set is defined
+- When you're unsure what data will matter — build the capture first, figure out the use later
+- When you're using a third-party model and want to create optionality for future fine-tuning or switching
+- When your domain has genuinely proprietary patterns that won't show up in public training data
+
+### How to Build One
+
+1. **Define the signal**: what behavior/interaction/outcome do you need to learn from? Be specific.
+2. **Build minimum capture**: the cheapest way to store that signal in a queryable form. Often a structured log to S3/GCS is sufficient.
+3. **Design for feedback loops**: ensure you capture both the input and the eventual outcome, not just the model's output. You need to be able to label "was this good?" after the fact.
+4. **Own the storage**: don't let the data only live in a third-party analytics tool.
+5. **Review regularly**: data that's captured but never analyzed is worthless. Build a lightweight review habit.
+
+## 4. Common Traps
+
+### 4.1 Waiting for the Perfect Schema
+
+The perfect data schema requires knowing exactly what questions you'll want to answer — which you don't know yet. Capture more than you need now, in a flexible format. You can always subset and transform; you can't retroactively capture interactions that already happened.
+
+### 4.2 Confusing Data Volume with Data Value
+
+More data isn't better if it's low-signal. A focused dataset of 1,000 hard cases is often more valuable than 1,000,000 generic interactions. Invest in capturing the right data, not the most data.
+
+### 4.3 Ignoring Feedback Signal
+
+Capturing model outputs without capturing whether those outputs were correct or useful produces a dataset you can't learn from. Always design for paired capture: output + eventual outcome/correction.
+
+### 4.4 Treating Data Strategy as a Later Problem
+
+"We'll build the data infrastructure once we have product-market fit" is backwards. Data compounds; starting late means permanently smaller advantage. Build the MDP first.
+
+## 5. Relationship to Other Axioms
+
+- **T05 Cognition is an Asset**: the MDP captures operational cognition — how the system behaves in practice — as structured data
+- **T02 Results Certainty**: you need data to define and verify "correct" results; the MDP is the infrastructure that makes this possible at scale
+- **A09 Builder's Mindset**: building your own data capture rather than relying entirely on third-party tools is a builder's choice that creates durable advantage
+- **A10 Rapport Over Raw Intelligence**: accumulated domain-specific data is a form of rapport — it's what makes your AI system more capable in your specific context than a generic model
